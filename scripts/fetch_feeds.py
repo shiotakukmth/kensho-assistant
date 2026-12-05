@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import re
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -75,6 +76,80 @@ def parse_feed(xml: bytes, source: str) -> list[dict]:
     return items
 
 
+SKIP_HOSTS = ("ken-kaku.com", "x.com", "twitter.com", "facebook.com", "instagram.com", "line.me", "google.com", "amazon.co.jp/gp/help")
+A_RE = re.compile(r'<a\b[^>]*href=["\'](https?://[^"\']+)["\'][^>]*>(.*?)</a>', re.S | re.I)
+
+
+def decode_html(raw: bytes, content_type: str) -> str:
+    m = re.search(r"charset=([\w-]+)", content_type or "") or re.search(rb'charset=["\']?([\w-]+)', raw[:3000])
+    encs = []
+    if m:
+        encs.append(m[1].decode() if isinstance(m[1], bytes) else m[1])
+    for enc in encs + ["utf-8", "cp932", "euc_jp"]:
+        try:
+            return raw.decode(enc)
+        except (LookupError, UnicodeDecodeError):
+            continue
+    return raw.decode("utf-8", "replace")
+
+
+def page_field(text: str, label: str) -> str:
+    """「応募の難易度」などのラベルの直後の値を取り出す"""
+    m = re.search(re.escape(label) + r"[\s:：]*\n*\s*([^\n]{1,40})", text)
+    return m[1].strip() if m else ""
+
+
+def fetch_detail(detail_url: str) -> dict:
+    """紹介ページから企業の応募ページURLと応募条件を取り出す"""
+    req = urllib.request.Request(detail_url, headers={"User-Agent": "kensho-assistant (personal RSS reader)"})
+    res = urllib.request.urlopen(req, timeout=30)
+    html = decode_html(res.read(), res.headers.get("Content-Type", ""))
+    apply_url = best = ""
+    for href, inner in A_RE.findall(html):
+        text = re.sub(r"<[^>]+>", "", inner)
+        if any(h in href for h in SKIP_HOSTS):
+            continue
+        if "に応募する" in text:
+            apply_url = href
+            break
+        if not best and "応募" in text:
+            best = href
+    body = re.sub(r"<(script|style)\b.*?</\1>", "", html, flags=re.S | re.I)
+    body = re.sub(r"<br\s*/?>|</(p|div|li|tr|td|th|dt|dd|h\d)>", "\n", body, flags=re.I)
+    body = re.sub(r"<[^>]+>", " ", body)
+    body = re.sub(r"[ \t\u3000]+", " ", body)
+    return {
+        "apply_url": apply_url or best,
+        "method": page_field(body, "応募方法"),
+        "difficulty": page_field(body, "応募の難易度"),
+        "member": page_field(body, "会員登録の有無"),
+    }
+
+
+TAG_RULES = [
+    ("要購入", r"レシート|購入|お買い上げ|お買上げ|対象商品|バーコード|応募券|シール"),
+    ("SNS", r"フォロー|リポスト|リツイート|Instagram|インスタ|X\(旧Twitter\)|Xで|LINE友だち|LINE公式|TikTok"),
+    ("アンケート", r"アンケート"),
+    ("クイズ", r"クイズ|キーワード|合言葉|問題"),
+    ("はがき", r"はがき|ハガキ|郵送"),
+    ("店頭", r"来店|店頭|ご来場"),
+]
+
+
+def make_tags(x: dict) -> None:
+    text = x["title"] + " " + x["summary"] + " " + x.get("method", "")
+    tags = [name for name, pat in TAG_RULES if re.search(pat, text)]
+    if "会員登録あり" in x.get("member", "") or re.search(r"会員登録|ログイン", x["summary"]):
+        tags.append("会員登録")
+    if "全員" in x.get("method", "") or "全員" in x["summary"]:
+        tags.append("全員もらえる")
+    diff = x.get("difficulty", "")
+    hard = any(t in tags for t in ("要購入", "SNS", "会員登録", "はがき", "店頭", "クイズ"))
+    x["tags"] = tags
+    # かんたん: 名前・住所などの入力だけで済みそうなもの
+    x["easy"] = not hard and "アンケート" not in tags and ("難しい" not in diff)
+
+
 def norm_date(s: str) -> str:
     """ISO8601 / RFC822 を ISO8601 にそろえる（並べ替え用）"""
     if not s:
@@ -98,6 +173,7 @@ def main() -> int:
         for x in json.loads(OUT.read_text(encoding="utf-8")).get("items", []):
             old[x["url"]] = x
     ok = 0
+    fetched = 0
     for f in FEEDS:
         try:
             req = urllib.request.Request(f["url"], headers={"User-Agent": "kensho-assistant (personal RSS reader)"})
@@ -108,7 +184,20 @@ def main() -> int:
             print(f"取得失敗: {f['url']} ({e})", file=sys.stderr)
             continue
         for x in new:
-            x["date"] = norm_date(x["date"]) or old.get(x["url"], {}).get("date") or now.isoformat()
+            prev = old.get(x["url"], {})
+            x["date"] = norm_date(x["date"]) or prev.get("date") or now.isoformat()
+            if "difficulty" in prev:
+                for k in ("apply_url", "method", "difficulty", "member"):
+                    x[k] = prev.get(k, "")
+            elif "ken-kaku.com" in x["url"]:
+                # 新しい懸賞だけ紹介ページを1回読む（相手サイトに負担をかけないよう1秒あける）
+                try:
+                    x.update(fetch_detail(x["url"]))
+                    fetched += 1
+                except Exception as e:  # noqa: BLE001
+                    print(f"応募先の取得失敗: {x['url']} ({e})", file=sys.stderr)
+                time.sleep(1)
+            make_tags(x)
             old[x["url"]] = x
         print(f"{f['name']}: {len(new)} 件")
     if not ok:
@@ -121,7 +210,9 @@ def main() -> int:
         print("新しい懸賞はありません")
         return 0
     OUT.write_text(json.dumps({"updated": now.isoformat(timespec="minutes"), "items": items}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"docs/feed.json: {len(items)} 件")
+    with_apply = sum(1 for x in items if x.get("apply_url"))
+    easy = sum(1 for x in items if x.get("easy"))
+    print(f"docs/feed.json: {len(items)} 件（応募先URLあり {with_apply} 件、かんたん {easy} 件、今回読んだ紹介ページ {fetched} 件）")
     return 0
 
 

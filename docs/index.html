@@ -37,6 +37,10 @@
   .note { font-size:13px; color:var(--muted); line-height:1.6; }
   ol.steps { padding-left:20px; line-height:1.8; font-size:14px; }
   code { background:#f1ece8; padding:1px 4px; border-radius:4px; }
+  .chip { display:inline-block; font-size:11px; padding:2px 8px; border-radius:10px; background:#f1ece8; color:#555; margin:4px 4px 0 0; }
+  .chip.easy { background:#d3f9d8; color:#2b8a3e; font-weight:700; }
+  .switch { display:flex; align-items:center; gap:8px; font-size:14px; margin-top:10px; }
+  .switch input { width:auto; }
   .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:10; }
   .toast.show { opacity:1; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -57,6 +61,7 @@
       </div>
       <div class="actions"><button class="primary grow" id="add-btn">追加</button><button id="paste-btn">貼り付け</button></div>
     </div>
+    <button class="primary" id="run-all" style="width:100%;margin-bottom:10px">▶ 締切が近い順に連続で応募する</button>
     <div class="filter">
       <button data-f="pending" class="active">未応募</button>
       <button data-f="done">応募済</button>
@@ -69,10 +74,18 @@
   <section id="tab-feed">
     <div class="card">
       <input id="feed-q" type="search" placeholder="キーワードで絞り込み（例: 米、ギフト券、QUO）">
+      <label class="switch"><input type="checkbox" id="feed-easy"> かんたん応募のみ（アンケート・購入・SNS・会員登録なし）</label>
       <div class="meta" id="feed-updated"></div>
       <div class="actions"><button class="small" id="feed-add-all">表示中をすべて一覧に追加</button><button class="small" id="feed-reset">非表示を元に戻す</button></div>
     </div>
     <div id="feed"></div>
+    <div class="card">
+      <div class="title">自動で一覧に追加</div>
+      <p class="note">ここに書いたキーワードを含む新着懸賞は、自動で応募リストに入ります（カンマ区切り。例: QUO, ギフト券, 米）。</p>
+      <input id="auto-kw" placeholder="QUO, ギフト券, 米">
+      <label class="switch"><input type="checkbox" id="auto-easy"> かんたん応募のものだけ自動追加</label>
+      <div class="actions"><button class="primary small" id="auto-save">保存して今すぐ反映</button></div>
+    </div>
   </section>
 
   <!-- 自分の情報 -->
@@ -109,6 +122,7 @@
       <div class="title">自動入力ボタンを作る</div>
       <p class="note">応募フォームを開いた状態でこの「ブックマーク」を呼び出すと、氏名・住所などが自動で入ります。入った欄は<span style="background:#fff8cc">黄色</span>、自分で入れる必須欄は<span style="color:#e53935">赤枠</span>になります。<b>送信ボタンはご自身で確認してから押してください。</b></p>
       <div class="actions"><button class="primary grow" id="make-bm">自動入力コードをコピー</button></div>
+      <p class="note">※ ホーム画面のアイコンから開いたときはブックマークが使えません。連続応募は Safari / Chrome でこのページを開いて使ってください。</p>
       <p class="note">※ コードにはあなたの情報が入っています。他人に送らないでください。情報を変えたら作り直してください。</p>
     </div>
     <div class="card">
@@ -168,6 +182,13 @@ document.querySelectorAll('.filter button').forEach((b) => b.onclick = () => {
 });
 
 // ---- 懸賞一覧 ----
+function hasCampaign(u) { return campaigns.some((c) => c.url === u || c.info === u); }
+function pushCampaign(x) {
+  const url = x.apply_url || x.url;
+  if (hasCampaign(url) || hasCampaign(x.url)) return false;
+  campaigns.push({ id: Date.now() + Math.random(), url, info: x.url !== url ? x.url : '', title: x.title, deadline: x.deadline || '', tags: x.tags || [], status: 'pending', added: today(), applied: '' });
+  return true;
+}
 function addCampaign(url, title = '', deadline = '') {
   url = (url || '').trim();
   const m = url.match(/https?:\/\/\S+/);
@@ -203,17 +224,19 @@ function render() {
     d.innerHTML = `
       <div class="title"></div>
       <div class="meta"><span class="${soon ? 'deadline-soon' : ''}">締切 ${c.deadline || '未設定'}${expired ? '（終了）' : ''}</span> ・ ${status}</div>
-      <div class="meta url"></div>
+      <div class="meta url"></div><div class="tags"></div>
       <div class="actions">
-        <button class="primary small" data-a="open">開く</button>
+        <button class="primary small" data-a="open">開く</button>${c.info ? '<button class="small" data-a="info">詳細</button>' : ''}
         ${c.status === 'pending' ? '<button class="small" data-a="done">✓ 応募済</button><button class="small" data-a="skip">スキップ</button>' : '<button class="small" data-a="undo">未応募に戻す</button>'}
         <button class="small" data-a="del">削除</button>
       </div>`;
     d.querySelector('.title').textContent = c.title || new URL(c.url).hostname;
     d.querySelector('.url').textContent = c.url;
+    d.querySelector('.tags').innerHTML = (c.tags || []).map((t) => `<span class="chip">${t}</span>`).join('');
     d.querySelector('.actions').onclick = (e) => {
       const a = e.target.dataset.a; if (!a) return;
-      if (a === 'open') { window.open(c.url, '_blank', 'noopener'); return; }
+      if (a === 'open') { openCampaign(c); return; }
+      if (a === 'info') { window.open(c.info, '_blank', 'noopener'); return; }
       if (a === 'done') { c.status = 'done'; c.applied = today(); }
       if (a === 'skip') c.status = 'skipped';
       if (a === 'undo') { c.status = 'pending'; c.applied = ''; }
@@ -223,6 +246,35 @@ function render() {
     el.appendChild(d);
   }
 }
+
+// ---- 連続応募 ----
+const LS_CUR = 'kensho.current';
+function nextPending() {
+  const t = today();
+  return campaigns.filter((c) => c.status === 'pending' && (!c.deadline || c.deadline >= t))
+    .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.id - b.id)[0];
+}
+function openCampaign(c) {
+  localStorage.setItem(LS_CUR, String(c.id));
+  location.href = c.url; // 同じタブで開く（自動入力バーの「次へ」でここに戻ってくる）
+}
+$('#run-all').onclick = () => { const n = nextPending(); n ? openCampaign(n) : toast('未応募の懸賞はありません'); };
+(() => {
+  const q = new URLSearchParams(location.search);
+  const r = q.get('result');
+  if (!r) return;
+  history.replaceState(null, '', location.pathname);
+  const cur = campaigns.find((c) => String(c.id) === localStorage.getItem(LS_CUR));
+  if (cur) {
+    if (r === 'done') { cur.status = 'done'; cur.applied = today(); }
+    if (r === 'skip') cur.status = 'skipped';
+    store(LS_C, campaigns);
+  }
+  localStorage.removeItem(LS_CUR);
+  const n = r !== 'stop' && nextPending();
+  if (n) { toast('次の懸賞を開きます'); setTimeout(() => openCampaign(n), 700); }
+  else if (r !== 'stop') toast('未応募の懸賞はすべて終わりました 🎉');
+})();
 
 // 共有メニュー（Android）や ?url= 付きで開いたら追加フォームに入れる
 (() => {
@@ -252,10 +304,16 @@ function buildBookmarklet() {
   const p = load(LS_P, {});
   if (!p.last_name) throw new Error('先に「自分の情報」を保存してください');
   const fn = fillerSrc.split('\n').filter((l) => !/^\s*\/\//.test(l)).join('\n').trim();
-  const code = `(function(){try{var r=(${fn})(${JSON.stringify(p)});` +
-    `var d=document.createElement('div');d.textContent='自動入力 '+r.filled.length+' 項目'+(r.unknown.length?' / 要入力 '+r.unknown.length+' 項目（赤枠）':'')+'。内容を確認して送信してください';` +
-    `d.style.cssText='position:fixed;left:8px;right:8px;bottom:16px;z-index:2147483647;background:#222;color:#fff;padding:12px 14px;border-radius:12px;font:15px sans-serif;text-align:center';` +
-    `document.body.appendChild(d);setTimeout(function(){d.remove()},5000);}catch(e){alert('自動入力エラー: '+e.message)}})();`;
+  const app = location.origin + location.pathname;
+  const code = `(function(){try{var A=${JSON.stringify(app)};var r=(${fn})(${JSON.stringify(p)});` +
+    `var o=document.getElementById('__kensho_bar');if(o)o.remove();` +
+    `var d=document.createElement('div');d.id='__kensho_bar';` +
+    `d.style.cssText='position:fixed;left:8px;right:8px;bottom:12px;z-index:2147483647;background:#222;color:#fff;padding:10px 12px;border-radius:12px;font:14px/1.4 sans-serif;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3)';` +
+    `var m=document.createElement('div');m.textContent='自動入力 '+r.filled.length+' 項目'+(r.unknown.length?'・赤枠 '+r.unknown.length+' 項目は手で入力':'')+'。確認して送信したら↓';d.appendChild(m);` +
+    `function b(t,v,bg){var x=document.createElement('button');x.textContent=t;x.style.cssText='margin:8px 4px 0;padding:8px 12px;border:0;border-radius:8px;font:bold 14px sans-serif;color:#fff;background:'+bg;` +
+    `x.onclick=function(){if(v==='x'){d.remove();return}location.href=A+'?result='+v};d.appendChild(x)}` +
+    `b('✓ 応募済み・次へ','done','#2b8a3e');b('スキップ','skip','#555');b('一覧へ','stop','#555');b('×','x','#333');` +
+    `document.body.appendChild(d);}catch(e){alert('自動入力エラー: '+e.message)}})();`;
   // 改行・% ・# だけエスケープ（日本語はそのまま）
   return 'javascript:' + code.replace(/%/g, '%25').replace(/\n/g, '%0A').replace(/#/g, '%23');
 }
@@ -290,9 +348,9 @@ let hidden = new Set(load(LS_H, []));
 let feedItems = [];
 function visibleFeed() {
   const t = today();
-  const mine = new Set(campaigns.map((c) => c.url));
+  const easyOnly = $('#feed-easy').checked;
   const words = $('#feed-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return feedItems.filter((x) => !mine.has(x.url) && !hidden.has(x.url) && (!x.deadline || x.deadline >= t) &&
+  return feedItems.filter((x) => !hasCampaign(x.url) && !hasCampaign(x.apply_url || x.url) && !hidden.has(x.url) && (!x.deadline || x.deadline >= t) && (!easyOnly || x.easy) &&
     words.every((w) => (x.title + ' ' + x.summary).toLowerCase().includes(w)));
 }
 function renderFeed() {
@@ -305,7 +363,7 @@ function renderFeed() {
   for (const x of list.slice(0, 200)) {
     const d = document.createElement('div');
     d.className = 'card';
-    d.innerHTML = `<div class="title"></div><div class="meta dl"></div><div class="meta sm"></div>
+    d.innerHTML = `<div class="title"></div><div class="meta dl"></div><div class="meta sm"></div><div>${x.easy ? '<span class="chip easy">かんたん</span>' : ''}${(x.tags || []).map((t) => `<span class="chip">${t}</span>`).join('')}</div>
       <div class="actions"><button class="primary small" data-a="add">＋ 一覧に追加</button><button class="small" data-a="open">詳細を見る</button><button class="small" data-a="hide">興味なし</button></div>`;
     d.querySelector('.title').textContent = x.title;
     d.querySelector('.dl').textContent = `締切 ${x.deadline || '不明'} ・ ${x.source}`;
@@ -313,7 +371,7 @@ function renderFeed() {
     d.querySelector('.actions').onclick = (e) => {
       const a = e.target.dataset.a; if (!a) return;
       if (a === 'open') { window.open(x.url, '_blank', 'noopener'); return; }
-      if (a === 'add') addCampaign(x.url, x.title, x.deadline);
+      if (a === 'add') { pushCampaign(x) ? (store(LS_C, campaigns), render(), toast('追加しました')) : toast('登録済みです'); }
       if (a === 'hide') { hidden.add(x.url); store(LS_H, [...hidden].slice(-2000)); }
       renderFeed();
     };
@@ -321,15 +379,35 @@ function renderFeed() {
   }
 }
 $('#feed-q').oninput = renderFeed;
+const LS_F = 'kensho.feedPrefs';
+const prefs = load(LS_F, { easy: false, kw: '', autoEasy: false });
+$('#feed-easy').checked = prefs.easy; $('#auto-kw').value = prefs.kw; $('#auto-easy').checked = prefs.autoEasy;
+$('#feed-easy').onchange = () => { prefs.easy = $('#feed-easy').checked; store(LS_F, prefs); renderFeed(); };
+function autoAdd(silent) {
+  const kws = prefs.kw.split(/[,、，\s]+/).map((w) => w.trim().toLowerCase()).filter(Boolean);
+  if (!kws.length) return 0;
+  const t = today();
+  let n = 0;
+  for (const x of feedItems) {
+    if (hidden.has(x.url) || (x.deadline && x.deadline < t) || (prefs.autoEasy && !x.easy)) continue;
+    const text = (x.title + ' ' + x.summary).toLowerCase();
+    if (kws.some((w) => text.includes(w)) && pushCampaign(x)) { hidden.add(x.url); n++; }
+  }
+  if (n) { store(LS_C, campaigns); store(LS_H, [...hidden].slice(-2000)); render(); }
+  if (n || !silent) toast(n ? `キーワードに合う懸賞を ${n} 件自動追加しました` : '新しく合う懸賞はありませんでした');
+  return n;
+}
+$('#auto-save').onclick = () => { prefs.kw = $('#auto-kw').value; prefs.autoEasy = $('#auto-easy').checked; store(LS_F, prefs); autoAdd(false); renderFeed(); };
 $('#feed-add-all').onclick = () => {
   const list = visibleFeed();
   if (!list.length || !confirm(`${list.length} 件を一覧に追加しますか？`)) return;
-  for (const x of list) campaigns.push({ id: Date.now() + Math.random(), url: x.url, title: x.title, deadline: x.deadline, status: 'pending', added: today(), applied: '' });
+  for (const x of list) pushCampaign(x);
   store(LS_C, campaigns); render(); renderFeed(); toast(`${list.length} 件追加しました`);
 };
 $('#feed-reset').onclick = () => { hidden = new Set(); store(LS_H, []); renderFeed(); };
 fetch('feed.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
   feedItems = j.items || [];
+  autoAdd(true);
   $('#feed-updated').textContent = j.updated ? `最終更新 ${new Date(j.updated).toLocaleString('ja-JP')}` : '';
   renderFeed();
 }).catch(() => renderFeed());

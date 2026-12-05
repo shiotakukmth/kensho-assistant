@@ -134,7 +134,7 @@ def cmd_collect(a):
         for x in entries:
             if x["deadline"] and x["deadline"] < today:
                 continue
-            if add_item(items, x["url"], x["title"], x["deadline"]):
+            if add_item(items, x.get("apply_url") or x["url"], x["title"], x["deadline"]):
                 n += 1
     save(items)
     print(f"{n} 件追加しました")
