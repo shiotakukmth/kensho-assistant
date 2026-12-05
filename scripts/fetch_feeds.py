@@ -95,8 +95,11 @@ def decode_html(raw: bytes, content_type: str) -> str:
 
 def page_field(text: str, label: str) -> str:
     """「応募の難易度」などのラベルの直後の値を取り出す"""
-    m = re.search(re.escape(label) + r"[\s:：]*\n*\s*([^\n]{1,40})", text)
-    return m[1].strip() if m else ""
+    for m in re.finditer(re.escape(label) + r"[\s:：]*\n*\s*([^\n]{1,40})", text):
+        v = m[1].strip()
+        if v and "主催者" not in v and len(v) <= 25:
+            return v
+    return ""
 
 
 def fetch_detail(detail_url: str) -> dict:
@@ -137,13 +140,15 @@ TAG_RULES = [
 
 
 def make_tags(x: dict) -> None:
-    text = x["title"] + " " + x["summary"] + " " + x.get("method", "")
+    if "主催者" in x.get("method", ""):
+        x["method"] = ""  # 以前の取得で紛れ込んだ説明文を捨てる
+    diff = x.get("difficulty", "")
+    text = x["title"] + " " + x["summary"] + " " + x.get("method", "") + " " + diff
     tags = [name for name, pat in TAG_RULES if re.search(pat, text)]
     if "会員登録あり" in x.get("member", "") or re.search(r"会員登録|ログイン", x["summary"]):
         tags.append("会員登録")
     if "全員" in x.get("method", "") or "全員" in x["summary"]:
         tags.append("全員もらえる")
-    diff = x.get("difficulty", "")
     hard = any(t in tags for t in ("要購入", "SNS", "会員登録", "はがき", "店頭", "クイズ"))
     x["tags"] = tags
     # かんたん: 名前・住所などの入力だけで済みそうなもの
