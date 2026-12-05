@@ -19,7 +19,6 @@ import datetime as dt
 import json
 import sys
 import urllib.request
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import yaml
@@ -117,33 +116,25 @@ def cmd_mark(a, status):
 
 
 def cmd_collect(a):
+    sys.path.insert(0, str(BASE.parent / "scripts"))
+    from fetch_feeds import FEEDS as DEFAULT_FEEDS, parse_feed  # スマホ版と同じ取得元・解析
+
     cfg = load_yaml(CONFIG)
-    feeds = cfg.get("feeds") or []
-    if not feeds:
-        print("config.yaml の feeds に RSS の URL を書いてください")
-        return
+    feeds = [{"name": u, "url": u} for u in (cfg.get("feeds") or [])] or DEFAULT_FEEDS
     items = load()
+    today = dt.date.today().isoformat()
     n = 0
-    for feed in feeds:
+    for f in feeds:
         try:
-            req = urllib.request.Request(feed, headers={"User-Agent": "kensho-assistant/1.0"})
-            root = ET.fromstring(urllib.request.urlopen(req, timeout=20).read())
+            req = urllib.request.Request(f["url"], headers={"User-Agent": "kensho-assistant (personal RSS reader)"})
+            entries = parse_feed(urllib.request.urlopen(req, timeout=20).read(), f["name"])
         except Exception as e:  # noqa: BLE001
-            print(f"取得失敗: {feed} ({e})")
+            print(f"取得失敗: {f['url']} ({e})")
             continue
-        # RSS 2.0 と Atom の両方に対応
-        for it in root.iter():
-            tag = it.tag.split("}")[-1]
-            if tag not in ("item", "entry"):
+        for x in entries:
+            if x["deadline"] and x["deadline"] < today:
                 continue
-            title = link = ""
-            for ch in it:
-                t = ch.tag.split("}")[-1]
-                if t == "title":
-                    title = (ch.text or "").strip()
-                elif t == "link":
-                    link = (ch.text or ch.get("href") or "").strip()
-            if link and add_item(items, link, title):
+            if add_item(items, x["url"], x["title"], x["deadline"]):
                 n += 1
     save(items)
     print(f"{n} 件追加しました")

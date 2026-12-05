@@ -1,6 +1,5 @@
 # config.yaml にコピーして使います（任意）。
-# 懸賞情報のRSSフィード（利用規約でRSS取得が認められているもの）を並べると
-# `python kensho.py collect` で一覧に取り込めます。
+# `python kensho.py collect` で取り込むRSS。空なら scripts/feeds.json（懸賞当確）を使います。
 feeds: []
 #  - https://example.com/kensho/feed.xml
 

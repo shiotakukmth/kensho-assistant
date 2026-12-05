@@ -1,0 +1,33 @@
+name: 懸賞情報の自動取得
+
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # 3時間ごと
+  workflow_dispatch:          # Actions 画面から手動実行もできる
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-feeds
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/fetch_feeds.py
+      - name: 変更があればコミット
+        run: |
+          if git diff --quiet docs/feed.json 2>/dev/null && git ls-files --error-unmatch docs/feed.json >/dev/null 2>&1; then
+            echo "変更なし"; exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add docs/feed.json
+          git commit -m "懸賞情報を更新"
+          git push

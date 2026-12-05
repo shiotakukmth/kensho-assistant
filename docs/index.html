@@ -65,6 +65,16 @@
     <div id="list"></div>
   </section>
 
+  <!-- 新着懸賞（自動取得） -->
+  <section id="tab-feed">
+    <div class="card">
+      <input id="feed-q" type="search" placeholder="キーワードで絞り込み（例: 米、ギフト券、QUO）">
+      <div class="meta" id="feed-updated"></div>
+      <div class="actions"><button class="small" id="feed-add-all">表示中をすべて一覧に追加</button><button class="small" id="feed-reset">非表示を元に戻す</button></div>
+    </div>
+    <div id="feed"></div>
+  </section>
+
   <!-- 自分の情報 -->
   <section id="tab-profile">
     <div class="card note">ここに入れた情報は<b>このスマホの中だけ</b>に保存されます（サーバーやGitHubには送られません）。</div>
@@ -127,9 +137,10 @@
 </main>
 
 <nav class="tabs">
-  <button data-tab="list" class="active">📋 懸賞一覧</button>
-  <button data-tab="profile">👤 自分の情報</button>
-  <button data-tab="setup">⚙️ 自動入力</button>
+  <button data-tab="list" class="active">📋 一覧</button>
+  <button data-tab="feed">🔎 新着<span id="feed-badge"></span></button>
+  <button data-tab="profile">👤 情報</button>
+  <button data-tab="setup">⚙️ 入力</button>
 </nav>
 <div class="toast" id="toast"></div>
 
@@ -164,7 +175,7 @@ function addCampaign(url, title = '', deadline = '') {
   url = m[0];
   if (campaigns.some((c) => c.url === url)) { toast('登録済みです'); return false; }
   campaigns.push({ id: Date.now(), url, title: title.trim(), deadline, status: 'pending', added: today(), applied: '' });
-  store(LS_C, campaigns); render(); toast('追加しました');
+  store(LS_C, campaigns); render(); if (typeof renderFeed === 'function' && feedItems) renderFeed(); toast('追加しました');
   return true;
 }
 $('#add-btn').onclick = () => {
@@ -272,6 +283,56 @@ $('#import-file').onchange = async (e) => {
     render(); toast('読み込みました');
   } catch { toast('読み込めませんでした'); }
 };
+
+// ---- 新着懸賞（GitHub Actions が3時間ごとに feed.json を更新） ----
+const LS_H = 'kensho.hidden';
+let hidden = new Set(load(LS_H, []));
+let feedItems = [];
+function visibleFeed() {
+  const t = today();
+  const mine = new Set(campaigns.map((c) => c.url));
+  const words = $('#feed-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return feedItems.filter((x) => !mine.has(x.url) && !hidden.has(x.url) && (!x.deadline || x.deadline >= t) &&
+    words.every((w) => (x.title + ' ' + x.summary).toLowerCase().includes(w)));
+}
+function renderFeed() {
+  const list = visibleFeed();
+  $('#feed-badge').textContent = list.length ? ` ${list.length > 99 ? '99+' : list.length}` : '';
+  const el = $('#feed');
+  if (!feedItems.length) { el.innerHTML = '<div class="empty">まだ取得されていません（3時間ごとに自動更新）</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty">新しい懸賞はありません</div>'; return; }
+  el.innerHTML = '';
+  for (const x of list.slice(0, 200)) {
+    const d = document.createElement('div');
+    d.className = 'card';
+    d.innerHTML = `<div class="title"></div><div class="meta dl"></div><div class="meta sm"></div>
+      <div class="actions"><button class="primary small" data-a="add">＋ 一覧に追加</button><button class="small" data-a="open">詳細を見る</button><button class="small" data-a="hide">興味なし</button></div>`;
+    d.querySelector('.title').textContent = x.title;
+    d.querySelector('.dl').textContent = `締切 ${x.deadline || '不明'} ・ ${x.source}`;
+    d.querySelector('.sm').textContent = x.summary;
+    d.querySelector('.actions').onclick = (e) => {
+      const a = e.target.dataset.a; if (!a) return;
+      if (a === 'open') { window.open(x.url, '_blank', 'noopener'); return; }
+      if (a === 'add') addCampaign(x.url, x.title, x.deadline);
+      if (a === 'hide') { hidden.add(x.url); store(LS_H, [...hidden].slice(-2000)); }
+      renderFeed();
+    };
+    el.appendChild(d);
+  }
+}
+$('#feed-q').oninput = renderFeed;
+$('#feed-add-all').onclick = () => {
+  const list = visibleFeed();
+  if (!list.length || !confirm(`${list.length} 件を一覧に追加しますか？`)) return;
+  for (const x of list) campaigns.push({ id: Date.now() + Math.random(), url: x.url, title: x.title, deadline: x.deadline, status: 'pending', added: today(), applied: '' });
+  store(LS_C, campaigns); render(); renderFeed(); toast(`${list.length} 件追加しました`);
+};
+$('#feed-reset').onclick = () => { hidden = new Set(); store(LS_H, []); renderFeed(); };
+fetch('feed.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+  feedItems = j.items || [];
+  $('#feed-updated').textContent = j.updated ? `最終更新 ${new Date(j.updated).toLocaleString('ja-JP')}` : '';
+  renderFeed();
+}).catch(() => renderFeed());
 
 render();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
