@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T21:24+09:00",
+ "updated": "2026-12-05T21:35+09:00",
  "items": [
   {
    "title": "マルタイラーメン、あなたのタイプ本　15名",
@@ -9,11 +9,13 @@
    "deadline": "2026-12-11",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.marutai.co.jp/campaign/archives/258",
-   "method": "",
+   "method": "コンテスト",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -25,9 +27,10 @@
    "deadline": "2026-12-25",
    "source": "懸賞当確（新着）",
    "apply_url": "https://member.wacoal.jp/campaigns/19968",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(普通)",
    "member": "会員登録あり",
+   "sns": "",
    "tags": [
     "アンケート",
     "会員登録"
@@ -42,9 +45,10 @@
    "deadline": "2026-12-09",
    "source": "懸賞当確（新着）",
    "apply_url": "https://okashi-to-watashi.jp/post/2804",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(簡単)",
    "member": "会員登録なし",
+   "sns": "",
    "tags": [
     "アンケート"
    ],
@@ -57,12 +61,14 @@
    "date": "2026-12-04T19:47:06+09:00",
    "deadline": "2026-12-07",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/Kracie_foods/status/2127583464144908368",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -74,11 +80,13 @@
    "deadline": "2026-12-14",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.yotsuba.co.jp/yotsubamilkchristmas2026/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -89,12 +97,14 @@
    "date": "2026-12-04T19:17:37+09:00",
    "deadline": "2026-12-25",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/chocodaisakusen/status/2128655524870975830",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -105,12 +115,14 @@
    "date": "2026-12-04T19:14:02+09:00",
    "deadline": "2026-12-11",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/kamulab_meiji/status/2128655530873020578",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -122,11 +134,14 @@
    "deadline": "2027-01-15",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.a2ry.com/",
-   "method": "",
+   "method": "クイズ・キーワード",
    "difficulty": "応募フォーム(普通)",
    "member": "会員登録なし",
-   "tags": [],
-   "easy": true
+   "sns": "",
+   "tags": [
+    "クイズ"
+   ],
+   "easy": false
   },
   {
    "title": "サツラク福箱　30名",
@@ -136,11 +151,13 @@
    "deadline": "2027-01-03",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.satsuraku.com/sns_present_campaign2612/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "Instagram",
    "tags": [
-    "SNS"
+    "SNS",
+    "Instagram"
    ],
    "easy": false
   },
@@ -152,12 +169,15 @@
    "deadline": "2027-01-14",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.golfdigest.co.jp/cp/present/loyal_261204.asp?pre_top",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(難しい)",
    "member": "会員登録あり",
+   "sns": "X",
    "tags": [
     "アンケート",
-    "会員登録"
+    "会員登録",
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -169,11 +189,13 @@
    "deadline": "2026-12-09",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.sej.co.jp/cmp/fr_ck2612.html",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -184,12 +206,14 @@
    "date": "2026-12-04T07:26:32+09:00",
    "deadline": "2026-12-08",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/Godiva_JPN/status/2127568369562079690",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -201,12 +225,15 @@
    "deadline": "2026-12-10",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.pasco-sc.fun/article/newsletter/campaign/67186/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(普通)",
    "member": "会員登録あり",
+   "sns": "X",
    "tags": [
     "アンケート",
-    "会員登録"
+    "会員登録",
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -218,11 +245,13 @@
    "deadline": "2026-12-06",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.kingjim.co.jp/news/detail/campaign/261203cp.pdf",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "TikTok",
    "tags": [
-    "SNS"
+    "SNS",
+    "TikTok"
    ],
    "easy": false
   },
@@ -234,11 +263,13 @@
    "deadline": "2026-12-24",
    "source": "懸賞当確（新着）",
    "apply_url": "https://www.sanko-seika.co.jp/campaign/9946/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -249,12 +280,14 @@
    "date": "2026-12-04T06:10:50+09:00",
    "deadline": "2026-12-07",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/shiseido_ols/status/2127598569901129983",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -266,9 +299,10 @@
    "deadline": "2027-01-15",
    "source": "懸賞当確（新着）",
    "apply_url": "https://nutro.jp/pages/nutro-sosenkyo",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(簡単)",
    "member": "会員登録なし",
+   "sns": "",
    "tags": [
     "アンケート"
    ],
@@ -281,12 +315,14 @@
    "date": "2026-12-04T05:40:29+09:00",
    "deadline": "2026-12-07",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/famima_now/status/2128293137378431351",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -297,12 +333,14 @@
    "date": "2026-12-04T05:35:59+09:00",
    "deadline": "2026-12-07",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/news_mynavi_jp/status/2126149475081363705",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -313,12 +351,14 @@
    "date": "2026-12-04T05:32:36+09:00",
    "deadline": "2026-12-07",
    "source": "懸賞当確（新着）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/koikeya_cp",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -330,11 +370,13 @@
    "deadline": "2026-12-12",
    "source": "懸賞当確（新着）",
    "apply_url": "https://bandainamco-am.co.jp/others/gashapon-bandai-officialshop/topics/20261203_cp.html",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -346,11 +388,13 @@
    "deadline": "2026-12-25",
    "source": "懸賞当確（新着）",
    "apply_url": "https://bandainamco-am.co.jp/others/capsule-toy-store/topics/2026Xmas_cp.html",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -362,11 +406,14 @@
    "deadline": "2027-01-05",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://www.asahibeer.co.jp/web-service/asahibeer/park/cp/261201-270105/form.wsp.html?CMD=onView",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(普通)",
    "member": "会員登録あり",
+   "sns": "X",
    "tags": [
-    "会員登録"
+    "会員登録",
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -377,12 +424,15 @@
    "date": "2026-12-02T19:00:16+09:00",
    "deadline": "2026-12-07",
    "source": "懸賞当確（おすすめ）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://www.instagram.com/p/DgZtwBrPmEU/",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(簡単)",
    "member": "会員登録なし",
+   "sns": "Instagram",
    "tags": [
-    "アンケート"
+    "アンケート",
+    "SNS",
+    "Instagram"
    ],
    "easy": false
   },
@@ -394,11 +444,13 @@
    "deadline": "2026-12-07",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://www.bikkuri-donkey.com/campaign/2026_mankitsuset/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -410,9 +462,10 @@
    "deadline": "2027-04-04",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://jkokusai.co.jp/pickup/specialpresent/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(超簡単)",
    "member": "会員登録なし",
+   "sns": "",
    "tags": [],
    "easy": true
   },
@@ -424,11 +477,13 @@
    "deadline": "2027-03-31",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://nishiuwamikan.com/sns-campaign2026/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -440,11 +495,14 @@
    "deadline": "2026-12-25",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://jra-tck-collabo-cp2026.com/",
-   "method": "",
+   "method": "クイズ・キーワード",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "クイズ"
+    "クイズ",
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -456,9 +514,10 @@
    "deadline": "2027-01-06",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(難しい)",
    "member": "会員登録あり",
+   "sns": "",
    "tags": [
     "会員登録"
    ],
@@ -471,12 +530,14 @@
    "date": "2026-12-02T17:27:35+09:00",
    "deadline": "2026-12-25",
    "source": "懸賞当確（おすすめ）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://www.instagram.com/p/DgZSTT0gRkB/",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "Instagram",
    "tags": [
-    "SNS"
+    "SNS",
+    "Instagram"
    ],
    "easy": false
   },
@@ -488,12 +549,15 @@
    "deadline": "2026-12-31",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://www.elleair.jp/clubelleair/campaign/membersonly_2021/",
-   "method": "",
+   "method": "クイズ・キーワード",
    "difficulty": "応募フォーム(普通)",
    "member": "会員登録あり",
+   "sns": "X",
    "tags": [
     "クイズ",
-    "会員登録"
+    "会員登録",
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -505,12 +569,14 @@
    "deadline": "2027-03-01",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://www.asahibeer-cp.jp/survey/0000003299/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(普通)",
    "member": "会員登録なし",
+   "sns": "LINE",
    "tags": [
     "SNS",
-    "アンケート"
+    "アンケート",
+    "LINE"
    ],
    "easy": false
   },
@@ -522,9 +588,10 @@
    "deadline": "2026-12-18",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "",
-   "method": "",
+   "method": "全員プレゼント",
    "difficulty": "アンケート(難しい)",
    "member": "会員登録なし",
+   "sns": "",
    "tags": [
     "アンケート",
     "全員もらえる"
@@ -539,9 +606,10 @@
    "deadline": "2027-01-01",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://member.wacoal.jp/campaigns/19969",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(普通)",
    "member": "会員登録あり",
+   "sns": "",
    "tags": [
     "会員登録"
    ],
@@ -554,14 +622,16 @@
    "date": "2026-12-02T06:03:56+09:00",
    "deadline": "2026-12-15",
    "source": "懸賞当確（おすすめ）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://www.instagram.com/p/DgXWsirBIuy/",
+   "method": "クイズ・キーワード",
    "difficulty": "アンケート(普通)",
    "member": "会員登録なし",
+   "sns": "Instagram",
    "tags": [
     "SNS",
     "アンケート",
-    "クイズ"
+    "クイズ",
+    "Instagram"
    ],
    "easy": false
   },
@@ -573,11 +643,13 @@
    "deadline": "2026-12-10",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://belt.or.jp/news/campaign2026/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "Instagram",
    "tags": [
-    "SNS"
+    "SNS",
+    "Instagram"
    ],
    "easy": false
   },
@@ -589,9 +661,10 @@
    "deadline": "2026-12-18",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(普通)",
    "member": "会員登録なし",
+   "sns": "",
    "tags": [
     "アンケート"
    ],
@@ -604,12 +677,14 @@
    "date": "2026-12-02T05:36:53+09:00",
    "deadline": "2026-12-28",
    "source": "懸賞当確（おすすめ）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/asahigf_jp",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -621,9 +696,10 @@
    "deadline": "2027-02-23",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://www.morita119.com/sustainability/social/contest_fdp/vol001/",
-   "method": "",
+   "method": "コンテスト",
    "difficulty": "応募フォーム(普通)",
    "member": "会員登録なし",
+   "sns": "",
    "tags": [
     "全員もらえる"
    ],
@@ -637,12 +713,15 @@
    "deadline": "2027-01-05",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://www.asahi-gf.co.jp/campaign/present/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "アンケート(難しい)",
    "member": "会員登録あり",
+   "sns": "X",
    "tags": [
     "アンケート",
-    "会員登録"
+    "会員登録",
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -653,13 +732,15 @@
    "date": "2026-12-02T05:08:28+09:00",
    "deadline": "2026-12-08",
    "source": "懸賞当確（おすすめ）",
-   "apply_url": "",
-   "method": "",
+   "apply_url": "https://x.com/orehako_ntv/status/2127602687533600844",
+   "method": "クイズ・キーワード",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
     "SNS",
-    "クイズ"
+    "クイズ",
+    "X"
    ],
    "easy": false
   },
@@ -671,11 +752,13 @@
    "deadline": "2026-12-06",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://lets-boatrace.jp/entertainment/cm/cp/2026episode/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(簡単)",
    "member": "会員登録なし",
+   "sns": "X",
    "tags": [
-    "SNS"
+    "SNS",
+    "X"
    ],
    "easy": false
   },
@@ -687,9 +770,10 @@
    "deadline": "2026-12-31",
    "source": "懸賞当確（おすすめ）",
    "apply_url": "https://ap.morinaga.co.jp/instantwin/kuji/116/",
-   "method": "",
+   "method": "抽選で当たる",
    "difficulty": "応募フォーム(普通)",
    "member": "会員登録あり",
+   "sns": "",
    "tags": [
     "会員登録"
    ],
