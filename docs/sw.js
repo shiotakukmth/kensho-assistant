@@ -1,5 +1,5 @@
 // オフラインでも一覧を開けるようにする最小限のキャッシュ
-const CACHE = 'kensho-v3';
+const CACHE = 'kensho-v4';
 const FILES = ['./', 'index.html', 'filler.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))));

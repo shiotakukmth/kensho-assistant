@@ -41,6 +41,11 @@
   .chip.easy { background:#d3f9d8; color:#2b8a3e; font-weight:700; }
   .switch { display:flex; align-items:center; gap:8px; font-size:14px; margin-top:10px; }
   .switch input { width:auto; }
+  .overlay { position:fixed; inset:0; background:var(--bg); z-index:20; display:none; flex-direction:column; padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); overflow:auto; }
+  .overlay.show { display:flex; }
+  .big { width:100%; padding:16px; font-size:17px; margin-top:10px; }
+  .sns-ig { background:linear-gradient(45deg,#f09433,#dc2743,#bc1888); color:#fff; border:0; font-weight:700; }
+  .sns-x { background:#000; color:#fff; border:0; font-weight:700; }
   .toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px; border-radius:20px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:10; }
   .toast.show { opacity:1; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
@@ -61,7 +66,8 @@
       </div>
       <div class="actions"><button class="primary grow" id="add-btn">追加</button><button id="paste-btn">貼り付け</button></div>
     </div>
-    <button class="primary" id="run-all" style="width:100%;margin-bottom:10px">▶ 締切が近い順に連続で応募する</button>
+    <button class="primary" id="run-all" style="width:100%;margin-bottom:8px">▶ フォーム懸賞を締切順に連続で応募</button>
+    <button class="sns-ig" id="run-sns" style="width:100%;margin-bottom:10px;padding:12px;border-radius:8px">📱 SNS懸賞を連続で開く（Instagram・X）</button>
     <div class="filter">
       <button data-f="pending" class="active">未応募</button>
       <button data-f="done">応募済</button>
@@ -74,7 +80,14 @@
   <section id="tab-feed">
     <div class="card">
       <input id="feed-q" type="search" placeholder="キーワードで絞り込み（例: 米、ギフト券、QUO）">
-      <label class="switch"><input type="checkbox" id="feed-easy"> かんたん応募のみ（アンケート・購入・SNS・会員登録なし）</label>
+      <label for="feed-kind">表示する懸賞</label>
+      <select id="feed-kind">
+        <option value="all">すべて</option>
+        <option value="easy">かんたん応募のみ（フォーム入力だけ）</option>
+        <option value="sns">SNS懸賞（フォロー・いいね等）</option>
+        <option value="Instagram">Instagram の懸賞</option>
+        <option value="X">X の懸賞</option>
+      </select>
       <div class="meta" id="feed-updated"></div>
       <div class="actions"><button class="small" id="feed-add-all">表示中をすべて一覧に追加</button><button class="small" id="feed-reset">非表示を元に戻す</button></div>
     </div>
@@ -150,6 +163,22 @@
   </section>
 </main>
 
+<div class="overlay" id="sns-mode">
+  <div class="row"><div class="grow meta" id="sns-progress"></div><button class="small" id="sns-close">終了</button></div>
+  <div class="card" style="margin-top:10px">
+    <div class="title" id="sns-title" style="font-size:18px"></div>
+    <div class="meta" id="sns-deadline"></div>
+    <div id="sns-tags"></div>
+    <p class="note" id="sns-summary" style="margin-bottom:0"></p>
+  </div>
+  <div id="sns-links"></div>
+  <p class="note">開いた先で<b>ご自身で</b>フォロー・いいね・リポストなどをしてから、ここに戻って「済み・次へ」を押してください。</p>
+  <div style="margin-top:auto">
+    <button class="primary big" id="sns-done">✓ 済み・次へ</button>
+    <div class="row" style="margin-top:8px"><button class="grow" id="sns-skip">スキップ</button><button class="grow" id="sns-later">あとで</button></div>
+  </div>
+</div>
+
 <nav class="tabs">
   <button data-tab="list" class="active">📋 一覧</button>
   <button data-tab="feed">🔎 新着<span id="feed-badge"></span></button>
@@ -186,7 +215,7 @@ function hasCampaign(u) { return campaigns.some((c) => c.url === u || c.info ===
 function pushCampaign(x) {
   const url = x.apply_url || x.url;
   if (hasCampaign(url) || hasCampaign(x.url)) return false;
-  campaigns.push({ id: Date.now() + Math.random(), url, info: x.url !== url ? x.url : '', title: x.title, deadline: x.deadline || '', tags: x.tags || [], status: 'pending', added: today(), applied: '' });
+  campaigns.push({ id: Date.now() + Math.random(), url, info: x.url !== url ? x.url : '', title: x.title, deadline: x.deadline || '', tags: x.tags || [], summary: x.summary || '', status: 'pending', added: today(), applied: '' });
   return true;
 }
 function addCampaign(url, title = '', deadline = '') {
@@ -249,10 +278,49 @@ function render() {
 
 // ---- 連続応募 ----
 const LS_CUR = 'kensho.current';
-function nextPending() {
+const isSns = (c) => (c.tags || []).includes('SNS') || /(?:^|\/\/)(www\.)?(x|twitter|instagram|tiktok)\.com|line\.me/.test(c.url);
+function pendingList(sns) {
   const t = today();
-  return campaigns.filter((c) => c.status === 'pending' && (!c.deadline || c.deadline >= t))
-    .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.id - b.id)[0];
+  return campaigns.filter((c) => c.status === 'pending' && (!c.deadline || c.deadline >= t) && isSns(c) === sns)
+    .sort((a, b) => (a.deadline || '9999').localeCompare(b.deadline || '9999') || a.id - b.id);
+}
+// ---- SNS連続モード：開くのはアプリ、フォロー等の操作はご本人 ----
+let snsQueue = [], snsIdx = 0;
+function snsShow() {
+  const c = snsQueue[snsIdx];
+  if (!c) { $('#sns-mode').classList.remove('show'); render(); toast('SNS懸賞はすべて終わりました 🎉'); return; }
+  $('#sns-progress').textContent = `${snsIdx + 1} / ${snsQueue.length}`;
+  $('#sns-title').textContent = c.title || c.url;
+  $('#sns-deadline').textContent = `締切 ${c.deadline || '不明'}`;
+  $('#sns-tags').innerHTML = (c.tags || []).map((t) => `<span class="chip">${t}</span>`).join('');
+  $('#sns-summary').textContent = c.summary || '';
+  const links = [[c.url, /instagram\.com/.test(c.url) ? 'Instagram で開く' : /(x|twitter)\.com/.test(c.url) ? 'X で開く' : '応募ページを開く']];
+  if (c.info) links.push([c.info, '懸賞の詳細を見る']);
+  const box = $('#sns-links'); box.innerHTML = '';
+  for (const [u, label] of links) {
+    const a = document.createElement('a');
+    a.href = u; a.target = '_blank'; a.rel = 'noopener';
+    const b = document.createElement('button');
+    b.className = 'big ' + (/instagram/.test(u) ? 'sns-ig' : /(x|twitter)\.com/.test(u) ? 'sns-x' : u === c.info ? '' : 'primary');
+    b.textContent = label; a.appendChild(b); box.appendChild(a);
+  }
+}
+function snsNext(status) {
+  const c = snsQueue[snsIdx];
+  if (c && status) { c.status = status; if (status === 'done') c.applied = today(); store(LS_C, campaigns); }
+  snsIdx++; snsShow();
+}
+$('#run-sns').onclick = () => {
+  snsQueue = pendingList(true); snsIdx = 0;
+  if (!snsQueue.length) { toast('未応募のSNS懸賞はありません（新着タブで追加できます）'); return; }
+  $('#sns-mode').classList.add('show'); snsShow();
+};
+$('#sns-done').onclick = () => snsNext('done');
+$('#sns-skip').onclick = () => snsNext('skipped');
+$('#sns-later').onclick = () => snsNext(null);
+$('#sns-close').onclick = () => { $('#sns-mode').classList.remove('show'); render(); };
+function nextPending() {
+  return pendingList(false)[0];
 }
 function openCampaign(c) {
   localStorage.setItem(LS_CUR, String(c.id));
@@ -348,9 +416,10 @@ let hidden = new Set(load(LS_H, []));
 let feedItems = [];
 function visibleFeed() {
   const t = today();
-  const easyOnly = $('#feed-easy').checked;
+  const kind = $('#feed-kind').value;
+  const kindOk = (x) => kind === 'all' || (kind === 'easy' ? x.easy : (x.tags || []).includes(kind === 'sns' ? 'SNS' : kind));
   const words = $('#feed-q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  return feedItems.filter((x) => !hasCampaign(x.url) && !hasCampaign(x.apply_url || x.url) && !hidden.has(x.url) && (!x.deadline || x.deadline >= t) && (!easyOnly || x.easy) &&
+  return feedItems.filter((x) => !hasCampaign(x.url) && !hasCampaign(x.apply_url || x.url) && !hidden.has(x.url) && (!x.deadline || x.deadline >= t) && kindOk(x) &&
     words.every((w) => (x.title + ' ' + x.summary).toLowerCase().includes(w)));
 }
 function renderFeed() {
@@ -380,9 +449,9 @@ function renderFeed() {
 }
 $('#feed-q').oninput = renderFeed;
 const LS_F = 'kensho.feedPrefs';
-const prefs = load(LS_F, { easy: false, kw: '', autoEasy: false });
-$('#feed-easy').checked = prefs.easy; $('#auto-kw').value = prefs.kw; $('#auto-easy').checked = prefs.autoEasy;
-$('#feed-easy').onchange = () => { prefs.easy = $('#feed-easy').checked; store(LS_F, prefs); renderFeed(); };
+const prefs = load(LS_F, { kind: 'all', kw: '', autoEasy: false });
+$('#feed-kind').value = prefs.kind || 'all'; $('#auto-kw').value = prefs.kw; $('#auto-easy').checked = prefs.autoEasy;
+$('#feed-kind').onchange = () => { prefs.kind = $('#feed-kind').value; store(LS_F, prefs); renderFeed(); };
 function autoAdd(silent) {
   const kws = prefs.kw.split(/[,、，\s]+/).map((w) => w.trim().toLowerCase()).filter(Boolean);
   if (!kws.length) return 0;

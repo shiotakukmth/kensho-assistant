@@ -76,7 +76,8 @@ def parse_feed(xml: bytes, source: str) -> list[dict]:
     return items
 
 
-SKIP_HOSTS = ("ken-kaku.com", "x.com", "twitter.com", "facebook.com", "instagram.com", "line.me", "google.com", "amazon.co.jp/gp/help")
+SKIP_HOSTS = ("ken-kaku.com", "kentoukaku", "facebook.com", "google.com", "amazon.co.jp/gp/help")
+SNS_HOSTS = {"x.com": "X", "twitter.com": "X", "instagram.com": "Instagram", "line.me": "LINE", "tiktok.com": "TikTok"}
 A_RE = re.compile(r'<a\b[^>]*href=["\'](https?://[^"\']+)["\'][^>]*>(.*?)</a>', re.S | re.I)
 
 
@@ -115,7 +116,7 @@ def fetch_detail(detail_url: str) -> dict:
         if "に応募する" in text:
             apply_url = href
             break
-        if not best and "応募" in text:
+        if not best and "応募" in text and not any(h in href for h in SNS_HOSTS):
             best = href
     body = re.sub(r"<(script|style)\b.*?</\1>", "", html, flags=re.S | re.I)
     body = re.sub(r"<br\s*/?>|</(p|div|li|tr|td|th|dt|dd|h\d)>", "\n", body, flags=re.I)
@@ -126,6 +127,8 @@ def fetch_detail(detail_url: str) -> dict:
         "method": page_field(body, "応募方法"),
         "difficulty": page_field(body, "応募の難易度"),
         "member": page_field(body, "会員登録の有無"),
+        # 懸賞当確の「SNS」欄（X / Instagram など）。応募先がSNSならそのURLのドメインからも判定
+        "sns": page_field(body, "SNS") or next((v for h, v in SNS_HOSTS.items() if h in (apply_url or "")), ""),
     }
 
 
@@ -150,6 +153,17 @@ def make_tags(x: dict) -> None:
     if "全員" in x.get("method", "") or "全員" in x["summary"]:
         tags.append("全員もらえる")
     hard = any(t in tags for t in ("要購入", "SNS", "会員登録", "はがき", "店頭", "クイズ"))
+    sns = x.get("sns", "")
+    if sns and len(sns) <= 15:
+        if "SNS" not in tags:
+            tags.append("SNS")
+        for name in ("Instagram", "X", "LINE", "TikTok"):
+            if name in sns and name not in tags:
+                tags.append(name)
+    for h, name in SNS_HOSTS.items():
+        if h in (x.get("apply_url") or "") and name not in tags:
+            tags.append(name)
+    hard = hard or "SNS" in tags
     x["tags"] = tags
     # かんたん: 名前・住所などの入力だけで済みそうなもの
     x["easy"] = not hard and "アンケート" not in tags and ("難しい" not in diff)
@@ -191,8 +205,8 @@ def main() -> int:
         for x in new:
             prev = old.get(x["url"], {})
             x["date"] = norm_date(x["date"]) or prev.get("date") or now.isoformat()
-            if "difficulty" in prev:
-                for k in ("apply_url", "method", "difficulty", "member"):
+            if "sns" in prev:
+                for k in ("apply_url", "method", "difficulty", "member", "sns"):
                     x[k] = prev.get(k, "")
             elif "ken-kaku.com" in x["url"]:
                 # 新しい懸賞だけ紹介ページを1回読む（相手サイトに負担をかけないよう1秒あける）
