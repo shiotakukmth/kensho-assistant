@@ -1,0 +1,6 @@
+# 個人情報・ローカルデータはコミットしない
+profile.yaml
+config.yaml
+data/
+browser-profile/
+__pycache__/
